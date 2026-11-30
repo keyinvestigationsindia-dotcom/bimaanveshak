@@ -16,7 +16,7 @@
     }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet"/>
   <style>
     body { background: #0d1b2a; font-family: 'Inter', sans-serif; }
 
@@ -114,6 +114,54 @@
       transform: translateY(-2px);
       box-shadow: 0 12px 32px -8px rgba(46,204,113,0.45);
     }
+
+    /* Live System Clock — sci-fi HUD panel */
+    .clock-panel {
+      background: radial-gradient(ellipse at 50% 0%, rgba(46,204,113,0.07), transparent 60%), rgba(255,255,255,0.03);
+      border: 1px solid rgba(46,204,113,0.25);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 0 1px rgba(46,204,113,0.05), 0 25px 60px -25px rgba(46,204,113,0.35), inset 0 0 40px rgba(46,204,113,0.04);
+    }
+    .hud-corner { position: absolute; width: 18px; height: 18px; border-color: rgba(46,204,113,0.55); }
+    .hud-corner.tl { top: 10px; left: 10px; border-top: 2px solid; border-left: 2px solid; }
+    .hud-corner.tr { top: 10px; right: 10px; border-top: 2px solid; border-right: 2px solid; }
+    .hud-corner.bl { bottom: 10px; left: 10px; border-bottom: 2px solid; border-left: 2px solid; }
+    .hud-corner.br { bottom: 10px; right: 10px; border-bottom: 2px solid; border-right: 2px solid; }
+
+    .clock-sweep {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, transparent, rgba(46,204,113,0.08), transparent);
+      animation: clock-sweep-move 3.5s linear infinite;
+    }
+    @keyframes clock-sweep-move {
+      0%   { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+
+    .clock-seg {
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(46,204,113,0.22);
+      border-radius: 12px;
+      padding: 12px 10px;
+      min-width: 64px;
+    }
+    .clock-seg span {
+      font-family: 'Orbitron', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 2rem;
+      line-height: 1;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(46,204,113,0.65), 0 0 2px rgba(255,255,255,0.4);
+    }
+    .clock-colon {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: rgba(46,204,113,0.7);
+      animation: colon-blink 1s steps(1,end) infinite;
+    }
+    @keyframes colon-blink { 50% { opacity: 0.15; } }
   </style>
 </head>
 <body class="min-h-screen grid-bg flex flex-col items-center justify-center px-4 py-12 relative overflow-x-hidden">
@@ -180,23 +228,29 @@
       </span>
     </div>
 
-    <!-- Countdown Timer -->
-    <div class="fade-up-4 grid grid-cols-4 gap-3 sm:gap-5 mb-12 w-full max-w-md">
-      <div class="timer-box rounded-2xl py-4 sm:py-5 flex flex-col items-center">
-        <span id="days"   class="text-3xl sm:text-4xl font-black text-white tabular-nums">--</span>
-        <span class="text-white/40 text-[10px] sm:text-xs uppercase tracking-widest mt-1">Days</span>
-      </div>
-      <div class="timer-box rounded-2xl py-4 sm:py-5 flex flex-col items-center">
-        <span id="hours"  class="text-3xl sm:text-4xl font-black text-white tabular-nums">--</span>
-        <span class="text-white/40 text-[10px] sm:text-xs uppercase tracking-widest mt-1">Hours</span>
-      </div>
-      <div class="timer-box rounded-2xl py-4 sm:py-5 flex flex-col items-center">
-        <span id="mins"   class="text-3xl sm:text-4xl font-black text-white tabular-nums">--</span>
-        <span class="text-white/40 text-[10px] sm:text-xs uppercase tracking-widest mt-1">Mins</span>
-      </div>
-      <div class="timer-box rounded-2xl py-4 sm:py-5 flex flex-col items-center">
-        <span id="secs"   class="text-3xl sm:text-4xl font-black text-white tabular-nums">--</span>
-        <span class="text-white/40 text-[10px] sm:text-xs uppercase tracking-widest mt-1">Secs</span>
+    <!-- Live System Clock -->
+    <div class="fade-up-4 mb-12 w-full max-w-md">
+      <div class="clock-panel rounded-2xl px-6 py-6 relative overflow-hidden">
+        <div class="clock-sweep"></div>
+        <div class="hud-corner tl"></div>
+        <div class="hud-corner tr"></div>
+        <div class="hud-corner bl"></div>
+        <div class="hud-corner br"></div>
+
+        <div class="relative flex items-center justify-center gap-2 mb-4">
+          <span class="pulse w-1.5 h-1.5 rounded-full bg-green inline-block"></span>
+          <span class="text-green/80 text-[10px] font-mono uppercase tracking-[0.3em]">System Time · IST</span>
+        </div>
+
+        <div class="relative flex items-center justify-center gap-1.5 sm:gap-2.5">
+          <div class="clock-seg flex items-center justify-center"><span id="clk-h">00</span></div>
+          <span class="clock-colon">:</span>
+          <div class="clock-seg flex items-center justify-center"><span id="clk-m">00</span></div>
+          <span class="clock-colon">:</span>
+          <div class="clock-seg flex items-center justify-center"><span id="clk-s">00</span></div>
+        </div>
+
+        <div id="clk-date" class="relative mt-4 text-white/40 text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em]"></div>
       </div>
     </div>
 
@@ -237,24 +291,19 @@
   </div>
 
   <script>
-    const launch = new Date('2026-11-01T00:00:00+05:30');
+    const clockFmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata', hour12: false,
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+    });
     function tick() {
-      const diff = launch - Date.now();
-      if (diff <= 0) {
-        document.getElementById('days').textContent  = '00';
-        document.getElementById('hours').textContent = '00';
-        document.getElementById('mins').textContent  = '00';
-        document.getElementById('secs').textContent  = '00';
-        return;
-      }
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000)  / 60000);
-      const s = Math.floor((diff % 60000)    / 1000);
-      document.getElementById('days').textContent  = String(d).padStart(2,'0');
-      document.getElementById('hours').textContent = String(h).padStart(2,'0');
-      document.getElementById('mins').textContent  = String(m).padStart(2,'0');
-      document.getElementById('secs').textContent  = String(s).padStart(2,'0');
+      const parts = clockFmt.formatToParts(new Date());
+      const get = type => parts.find(p => p.type === type)?.value ?? '';
+      document.getElementById('clk-h').textContent = get('hour');
+      document.getElementById('clk-m').textContent = get('minute');
+      document.getElementById('clk-s').textContent = get('second');
+      document.getElementById('clk-date').textContent =
+        `${get('weekday')} · ${get('day')} ${get('month')} ${get('year')}`.toUpperCase();
     }
     tick();
     setInterval(tick, 1000);
